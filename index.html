@@ -123,7 +123,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:0 2px;border-radi
 <div class="pan sheet" id="keys" hidden><div class="in"><div class="top"><h2 class="d">Controls</h2><button class="b" data-x>Close</button></div><div id="klist"></div></div></div>
 <div class="pan" id="end" hidden><div><h2 class="d"></h2><div class="stars"></div><p></p><div class="row"><button class="b p" id="eNext"></button><button class="b" id="eYard">Shipyard</button><button class="b" id="eMenu">Harbour</button></div><div class="row" id="opts"><button class="b" id="oMus"></button><button class="b" id="oInv"></button><button class="b" id="oGfx"></button><button class="b" id="oFps"></button><button class="b" id="oKey">Controls</button></div></div></div>
 </div>
-<script src="three.min.js"></script>
+<script>if(location.hash=='#tv'&&!window.Bridge)window.Bridge={web:1,send:null,state(j){this.send&&this.send({s:JSON.parse(j)})},buzz(n){this.send&&this.send({z:n})},cast(){}}</script><script src="three.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=THREE,{sin,cos,exp,abs,max,min,PI,sqrt,random,floor,hypot,atan2}=Math;
@@ -780,7 +780,7 @@ const MIS_3=[
  {n:'Wolfpack',d:'Submarines by night. Watch for white tracks and drop depth charges.',e:'night',ty:0,ti:3,era:1,w:[[['sub',0]],[['sub',0],['sub',0]],[['sub',0],['sub',0],['raider',2]]],par:300,g:3200},
  {n:'Iron Coast',d:'Four gun bunkers hold the coast, with planes above them.',e:'sunset',ty:0,ti:4,era:1,f:4,w:[[['pirate',2],['air',0]],[['air',0],['torpb',0],['raider',3]]],par:360,g:4200},
  {n:'The Carrier',d:'Boss. It keeps its distance and never stops launching planes.',e:'storm',ty:0,ti:4,era:1,b:'carrier',w:[[['pirate',3],['sub',0]]],par:330,g:7500}];
-/* ================= phone as controller, TV as screen (Android app) ================= */
+/* ================= phone as controller, TV as screen (Android app, and tvlink.js on the web) ================= */
 const tv=location.hash=='#tv',br=window.Bridge;let rAct=0,rStick=false;
 if(tv)document.body.classList.add('tv');
 function remote(c,a=0,b=0){snd.init();const play_=mode=='play'&&!paused&&!$('hud').hidden;if(c=='stick'){inp.x=a;inp.y=b;rStick=true;return}
@@ -1066,4 +1066,5 @@ setKb(kb);setEra(S.era);applyQ();tvSize();home();if(tv){setInterval(remoteState,
 if(!window.TOCTEST)requestAnimationFrame(n=>{last=n;frame(n)});
 }
 </script>
+<script>if(location.hash=='#tv')document.write('<script src="peerjs.min.js"><\/script><script src="qrcode.js"><\/script>')</script><script src="tvlink.js"></script>
 <script>for(const e of ['gesturestart','dblclick'])document.addEventListener(e,v=>v.preventDefault());if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

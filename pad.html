@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tide of Cannons controller</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17100f">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fonts/alegreya-sans-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:700;src:url(fonts/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--br:#e9b44c;--ink:#15100c;--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#17100f;color:#fff6e4;font:800 17px/1.3 "Alegreya Sans",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit;border:0}button{background:#3b2c22;border-radius:10px;touch-action:none;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#join{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;touch-action:pan-y}#join form{width:min(380px,100%)}h1{font:700 44px/1 "Grenze Gotisch",serif;margin:0 0 8px}p{margin:0 0 14px}
+#code{width:100%;height:76px;border-radius:10px;background:#0c0808;border:2px solid var(--br);text-align:center;font-size:44px;letter-spacing:.14em;user-select:text;-webkit-user-select:text}
+#join button{width:100%;min-height:56px;margin-top:12px;font-size:20px;background:var(--br);color:var(--ink)}#msg{min-height:3em;margin-top:14px}#join a{color:var(--br)}
+.act{position:absolute;border-radius:50%;text-align:center;line-height:1.05;background:conic-gradient(rgba(233,180,76,.9) var(--p,100%),#2a1e18 0)}.act::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#33251d}.act span{position:relative}.dn{filter:brightness(1.5)}
+#pad,#play{position:absolute;inset:0}
+#look{position:absolute;inset:0}#look i{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);font-style:normal;opacity:.45;font-size:15px;text-align:center}
+#stick{position:absolute;left:var(--l);bottom:var(--b);width:min(46vh,190px);height:min(46vh,190px);border-radius:50%;border:3px solid #6b5641;background:#0c0808}#knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21%;border-radius:50%;background:#fff6e4}
+#fire{right:var(--r);bottom:calc(var(--b) + 78px);width:122px;height:122px;font-size:24px}#fire.hot::before{background:#d5402b}
+#spec{right:calc(var(--r) + 134px);bottom:calc(var(--b) + 62px);width:84px;height:84px}#anc{right:calc(var(--r) + 22px);bottom:calc(var(--b) - 6px);width:78px;height:78px}#ally{right:calc(var(--r) + 112px);bottom:calc(var(--b) - 10px);width:68px;height:68px;font-size:14px}#ally.on::before{background:#2f6a4a}
+#aa{right:calc(var(--r) + 226px);bottom:calc(var(--b) + 24px);width:84px;height:84px;font-size:22px}#aa::before{background:#a5471d}
+#top{position:absolute;left:var(--l);right:var(--r);top:var(--t);display:flex;gap:8px;align-items:center;pointer-events:none}#top button{pointer-events:auto;height:46px;padding:0 13px;font-size:15px}#hull{flex:1;max-width:260px;font-size:15px;margin-right:auto}#hull div{height:11px;border-radius:4px;background:#0c0808;overflow:hidden;margin-top:3px}#hull i{display:block;height:100%;background:#5fc26a;transform-origin:0 0}
+#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;gap:12px;padding:calc(var(--t) + 40px) var(--r) var(--b) var(--l)}#cross{display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,68px);gap:4px}#cross button{font-size:26px}#side{width:min(320px,40vw);text-align:center}#now{min-height:3.9em;font-size:19px;display:grid;place-items:center}#side button{width:100%;min-height:78px;font-size:24px;background:var(--br);color:var(--ink)}#side #back{min-height:52px;margin-top:10px;font-size:18px;background:#3b2c22;color:inherit}
+#st{position:absolute;left:0;right:0;top:var(--t);text-align:center;font-size:15px;opacity:.8;pointer-events:none}
+@media(orientation:portrait){#menu{flex-direction:column;justify-content:center;gap:30px}#side{width:260px;order:-1}#look i{top:36%}}
+</style>
+</head>
+<body>
+<div id="join"><form id="f"><h1>Controller</h1><p id="ask">Type the code shown on the TV.</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="Code on the TV"><button>Connect</button><p id="msg" role="status"></p><p><a href="./">Back to the game</a></p></form></div>
+<div id="pad" hidden>
+ <div id="menu"><div id="cross"><span></span><button data-c="up" aria-label="Up">▲</button><span></span><button data-c="left" aria-label="Left">◀</button><span></span><button data-c="right" aria-label="Right">▶</button><span></span><button data-c="down" aria-label="Down">▼</button><span></span></div><div id="side"><div id="now"></div><button data-c="ok">Select</button><button data-c="back" id="back">Back</button></div></div>
+ <div id="play" hidden><div id="look"><i>Drag here to look around</i></div><div id="stick"><div id="knob"></div></div>
+  <button class="act" id="aa" data-c="aa" data-up="aa0"><span>AA</span></button><button class="act" id="ally" data-c="ally"><span>Ally</span></button><button class="act" id="anc" data-c="anc" data-up="anc0"><span>Anchor turn</span></button><button class="act" id="spec" data-c="spec"><span></span></button><button class="act" id="fire" data-c="fire" data-up="fire0"><span>Fire</span></button>
+  <div id="top"><div id="hull"><span></span><div><i></i></div></div><button data-c="wep" id="wep">Weapon</button><button data-c="lock">Lock</button><button data-c="view" id="view">View</button><button data-c="pause">Pause</button></div></div>
+</div>
+<script src="peerjs.min.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), PRE = 'tideofcannons-tv-', SAVE = 'tide3d.v1';
+let peer = null, conn = null, code = '', tries = 0, timer = 0, heard = 0, on = false, want = false, was = null;
+const send = (c, a, b) => { if (conn && conn.open) conn.send(a === undefined ? { c } : { c, a, b }); };
+const msg = (s) => { $('msg').textContent = s; };
+const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
+function join(c) {
+  code = c; want = true; clearTimeout(timer); msg('Connecting…'); if (conn) { try { conn.close(); } catch {} } conn = null;
+  if (!peer || peer.destroyed) {
+    peer = new Peer(window.TOCPEER || {}); peer.on('open', dial);
+    peer.on('error', (e) => { if (!want) return; if (e.type === 'peer-unavailable') { if (on || tries++ < 3) retry(2000); else { want = false; msg('No TV is showing this code. Check the code and try again.'); } } else if (e.type === 'browser-incompatible') msg("This browser can't connect. Try Chrome or Safari."); else { msg('No internet connection. Trying again…'); retry(3000); } });
+  } else if (peer.disconnected) { peer.once('open', dial); peer.reconnect(); } else dial();
+}
+const retry = (t) => { clearTimeout(timer); timer = setTimeout(() => want && join(code), t); };
+function dial() {
+  const c = conn = peer.connect(PRE + code, { reliable: true }); clearTimeout(timer);
+  timer = setTimeout(() => { if (want && !(c.open && heard)) { if (tries++ < 3) join(code); else { want = false; msg("The TV and phone can't reach each other. Put both on the same Wi-Fi and try again."); } } }, 9000);
+  c.on('data', (m) => {
+    if (c !== conn || !m || typeof m !== 'object') return; heard = Date.now();
+    if (m.hi) { on = true; tries = 0; clearTimeout(timer); $('join').hidden = true; $('pad').hidden = false; try { history.replaceState(null, '', '#' + code); } catch {} const s = read(); send0({ save: s || '{}' }); awake(); buzz(30); }
+    if (m.full) { want = false; back(); msg('Another phone is already the controller.'); }
+    if (m.wait) { $('now').textContent = 'Loading your ships on the TV…'; }
+    if (typeof m.save === 'string' && m.save.length < 20000) { try { JSON.parse(m.save); localStorage.setItem(SAVE, m.save); } catch {} }
+    if (m.z) buzz(m.z); if (m.s) state(m.s);
+  });
+  c.on('close', () => { if (c === conn && want) { heard = 0; back(); msg('Connection lost. Trying again…'); retry(1200); } });
+}
+const read = () => { try { return localStorage.getItem(SAVE); } catch { return ''; } }, send0 = (o) => conn && conn.open && conn.send(o);
+const back = () => { $('join').hidden = false; $('pad').hidden = true; $('code').value = code; };
+const word = (s) => String(s || '').replace(/<br>/g, ' ').slice(0, 40), pct = (e, v) => e.style.setProperty('--p', Math.max(0, Math.min(1, +v || 0)) * 100 + '%');
+function state(o) {
+  if (was !== o.p) { was = o.p; $('menu').hidden = !!o.p; $('play').hidden = !o.p; drop(); }
+  if (o.p) {
+    $('hull').firstElementChild.textContent = word(o.n); const h = $('hull').querySelector('i'); h.style.transform = `scaleX(${Math.max(0, Math.min(1, +o.hp || 0))})`; h.style.background = o.hp < .35 ? '#d5402b' : '#5fc26a';
+    pct($('fire'), o.f); $('fire').classList.toggle('hot', !!o.h); pct($('spec'), o.s); $('spec').firstElementChild.textContent = word(o.sn); pct($('anc'), o.c);
+    $('ally').hidden = !o.al; $('ally').classList.toggle('on', o.al === 2); $('aa').hidden = !o.aa; pct($('aa'), o.ah); $('aa').firstElementChild.textContent = o.ax ? 'Hot' : 'AA'; $('wep').hidden = !o.w; $('view').textContent = word(o.v);
+  } else { $('now').textContent = String(o.t || 'Use the arrows to choose').slice(0, 90); $('back').hidden = !o.b; }
+}
+/* buttons: each finger is followed on its own */
+const held = new Map(); let sid = null, lid = null, lx = 0, ly = 0, px = 0, py = 0, sent = 0, rep = 0;
+function drop() { for (const b of held.values()) { b.classList.remove('dn'); if (b.dataset.up) send(b.dataset.up); } held.clear(); clearInterval(rep); if (sid !== null) { sid = null; stick(0, 0, true); } lid = null; }
+function stick(x, y, now) { $('knob').style.transform = `translate(${x * 58}%,${-y * 58}%)`; const t = performance.now(); if (now || t - sent > 33) { sent = t; send('stick', +x.toFixed(2), +y.toFixed(2)); } px = x; py = y; }
+function push(e) { const r = $('stick').getBoundingClientRect(), k = r.width * .42; let x = (e.clientX - r.left - r.width / 2) / k, y = -(e.clientY - r.top - r.height / 2) / k; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick(x, y); }
+$('pad').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); awake(); const b = e.target.closest('button');
+  if (b) { held.set(e.pointerId, b); b.classList.add('dn'); send(b.dataset.c); buzz(12); if (['up', 'down', 'left', 'right'].includes(b.dataset.c)) { clearInterval(rep); let n = 0; rep = setInterval(() => { if (++n > 2) send(b.dataset.c); }, 160); } return; }
+  if ($('play').hidden) return; if (e.target.closest('#stick') || sid === null && e.clientX < innerWidth * .38 && e.clientY > innerHeight * .35) { sid = e.pointerId; push(e); } else { lid = e.pointerId; lx = e.clientX; ly = e.clientY; }
+});
+addEventListener('pointermove', (e) => { if (e.pointerId === sid) push(e); else if (e.pointerId === lid) { const x = e.clientX - lx, y = e.clientY - ly; if (Math.abs(x) + Math.abs(y) > 3) { send('look', Math.round(x * 1.6), Math.round(y * 1.6)); lx = e.clientX; ly = e.clientY; } } });
+const up = (e) => { const b = held.get(e.pointerId); if (b) { held.delete(e.pointerId); b.classList.remove('dn'); clearInterval(rep); if (b.dataset.up) send(b.dataset.up); } if (e.pointerId === sid) { sid = null; stick(0, 0, true); } if (e.pointerId === lid) lid = null; };
+addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('contextmenu', (e) => e.preventDefault());
+$('pad').addEventListener('click', (e) => { if (e.detail === 0) { const b = e.target.closest('button'); if (b) { send(b.dataset.c); if (b.dataset.up) setTimeout(() => send(b.dataset.up), 120); } } });
+/* repeat the stick and say "still here", so the TV notices when the phone goes away */
+setInterval(() => { if (!conn || !conn.open) return; if (sid !== null) stick(px, py, true); else send0({ k: 1 }); }, 900);
+setInterval(() => { if (on && want && heard && Date.now() - heard > 6000 && !document.hidden) { heard = 0; back(); msg('Connection lost. Trying again…'); join(code); } }, 1500);
+let lockW = null; async function awake() { try { if (!lockW || lockW.released) lockW = await navigator.wakeLock.request('screen'); } catch {} try { if (!document.fullscreenElement && matchMedia('(pointer:coarse)').matches) { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); else if (on) awake(); }); addEventListener('blur', drop);
+$('f').onsubmit = (e) => { e.preventDefault(); const c = $('code').value.replace(/\D/g, ''); if (c.length !== 5) { msg('The code has 5 numbers.'); return; } $('code').blur(); tries = 0; on = false; join(c); };
+const h = location.hash.slice(1); if (/^\d{5}$/.test(h)) { $('code').value = h; join(h); } else $('code').focus();
+}
+</script>
+</body>
+</html>
